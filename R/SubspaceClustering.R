@@ -11,14 +11,20 @@ SubspaceClustering <-function(Data,ClusterNo,DimSubspace,Type='Orclus',PlotIt=FA
   # Type            'Orclus', Subspace Clustering Based on Arbitrarily Oriented Projected Cluster Generation
   #                   'ProClus'
   #                   'SubClu'
-  #                   'Clique'
+  #                   'Clique' (archived backend; currently disabled)
+  #                   'SSC', 'LRR', or 'LRSC' use T4cluster.
+  # DimSubspace      Used only by Orclus; LRR accepts rank through ... .
+  # ...              LRR: rank; LRSC: type ('relaxed'/'exact') and tau.
+  #                  SSC has no additional tuning arguments.
+  #                  SSC and LRR use the uncorrupted-data formulations; LRSC
+  #                  offers exact or relaxed reconstruction, not the full noise model.
   #
   # OrclusInitialClustersNo
   # note: JAVA_HOME has to be set for rJava to use this method
   # 
   # OUTPUT
   # Cls[1:n]          Clustering of data
-  # Object            Object of subspace::CLIQUE
+  # Object            Complete result of orclus::orclus or the selected T4cluster method.
   # Type        
   # 
   # Author: MT 04/2018
@@ -29,6 +35,37 @@ SubspaceClustering <-function(Data,ClusterNo,DimSubspace,Type='Orclus',PlotIt=FA
   
   switch(
     Type,
+    SSC =, LRR =, LRSC = {
+      if (inherits(Data, "dist")) stop("Data must contain observations, not distances.")
+      Data = as.matrix(Data)
+      if (!is.numeric(Data) || nrow(Data) < 2L || ncol(Data) < 1L ||
+          any(!is.finite(Data))) {
+        stop("SSC, LRR and LRSC require finite numeric data with at least two rows.")
+      }
+      if (!is.numeric(ClusterNo) || length(ClusterNo) != 1L ||
+          !is.finite(ClusterNo) || ClusterNo != floor(ClusterNo) ||
+          ClusterNo < 1L || ClusterNo > nrow(Data)) {
+        stop("ClusterNo must be an integer between 1 and the number of observations.")
+      }
+      if (!missing(DimSubspace)) {
+        warning("DimSubspace is used only by Orclus. For LRR, supply rank through '...'.")
+      }
+      if (!requireNamespace('T4cluster', quietly = TRUE)) {
+        message("Subordinate clustering package (T4cluster) is missing. No computations are performed.")
+        return(list(Cls = rep(1, nrow(Data)),
+                    Object = "Subordinate clustering package (T4cluster) is missing. Please install it from 'Suggests'."))
+      }
+      obj = switch(Type,
+        SSC = T4cluster::SSC(data = Data, k = ClusterNo, ...),
+        LRR = T4cluster::LRR(data = Data, k = ClusterNo, ...),
+        LRSC = T4cluster::LRSC(data = Data, k = ClusterNo, ...))
+      Cls = obj$cluster
+      if (length(unique(Cls)) != ClusterNo) {
+        warning(paste0(Type, " returned ", length(unique(Cls)),
+                       " clusters instead of the requested ", ClusterNo,
+                       ". The backend labels are retained."))
+      }
+    },
     Orclus = {
       if (missing(DimSubspace)) {
         if (d > 3) {

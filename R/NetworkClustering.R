@@ -1,4 +1,17 @@
 NetworkClustering <-function(DataOrDistances=NULL,Adjacency=NULL,Type="louvain",Radius=FALSE,PlotIt=FALSE,...){
+  # INPUT
+  # DataOrDistances  Data matrix or symmetric distance matrix; NULL uses Adjacency.
+  # Adjacency        Square adjacency matrix if DataOrDistances is NULL.
+  # Type             'louvain', 'leiden', 'infomap', 'walktrap', or 'labelprop'.
+  # Radius           Radius used to construct a graph from data or distances.
+  # PlotIt           Plot the clustering; adjacency-only input uses a graph plot
+  #                  for the three new igraph methods.
+  # ...              Further arguments passed to the selected algorithm.
+  # OUTPUT
+  # Cls              Cluster labels; Object retains the complete algorithm result.
+  # REFERENCES
+  # Infomap: Rosvall/Bergstrom (2008); Walktrap: Pons/Latapy (2005);
+  # label propagation: Raghavan et al. (2007). See the Rd references.
  
    if(!is.null(DataOrDistances)){
     if (!IsDissimilarity(DataOrDistances)) {
@@ -38,6 +51,37 @@ NetworkClustering <-function(DataOrDistances=NULL,Adjacency=NULL,Type="louvain",
     #Adjacency=KNNGraphAdjMatrix=igraph::get.adjacency(result,sparse=FALSE,type='both')
     #louvain dauert dann aber ewig...
   }#Adjacency not given
+  if (Type %in% c("infomap", "walktrap", "labelprop")) {
+    Adjacency = as.matrix(Adjacency)
+    if (!is.numeric(Adjacency) || nrow(Adjacency) < 1L ||
+        nrow(Adjacency) != ncol(Adjacency) ||
+        any(!is.finite(Adjacency)) || any(Adjacency < 0)) {
+      stop("Adjacency must be a finite, non-negative square numeric matrix.")
+    }
+    symmetric = isSymmetric(unname(Adjacency), tol = 0)
+    if (Type == "walktrap" && !symmetric) {
+      stop("Walktrap requires a symmetric adjacency matrix.")
+    }
+    if (!requireNamespace('igraph', quietly = TRUE)) {
+      message("Subordinate clustering package (igraph) is missing. No computations are performed.")
+      return(list(Cls = rep(1, nrow(Adjacency)),
+                  Object = "Subordinate clustering package (igraph) is missing. Please install it from 'Suggests'."))
+    }
+    graph_object = igraph::graph_from_adjacency_matrix(
+      Adjacency, mode = if (symmetric) "undirected" else "directed",
+      weighted = TRUE, diag = FALSE)
+    CA = switch(Type,
+      infomap = igraph::cluster_infomap(graph_object, ...),
+      walktrap = igraph::cluster_walktrap(graph_object, ...),
+      labelprop = igraph::cluster_label_prop(graph_object, ...))
+    Cls = as.integer(igraph::membership(CA))
+    Cls = ClusterRename(Cls, if (is.null(DataOrDistances)) Adjacency else DataOrDistances)
+    if (PlotIt) {
+      if (is.null(DataOrDistances)) plot(CA, graph_object)
+      else ClusterPlotMDS(DataOrDistances, Cls)
+    }
+    return(list(Cls = Cls, Object = CA))
+  }
     switch(
       Type,
       'leiden' = {

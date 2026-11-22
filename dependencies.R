@@ -10,7 +10,9 @@ Suggested=c("kernlab", "cclust", "dbscan", "kohonen",
             "moments", "prabclus", "VarSelLCM", "sparcl", "mixtools",
             "HDclassif", "clustvarsel", "knitr", "rmarkdown", "igraph",
             "leiden", "clusterSim", "NetworkToolbox", "randomForest", 
-            "ConsensusClusterPlus", "RWeka","mlpack","clustMixType","aricode"
+            "ConsensusClusterPlus", "RWeka","mlpack","clustMixType","aricode",
+            'CEC', 'pfclust', 'ConsensusClusterPlus', 'T4cluster', 'teigen',
+            'otrimle', 'gmeans'
 )
 
 

@@ -1,15 +1,17 @@
 kmeansClustering <-function(DataOrDistances,ClusterNo=2,Type='LBG',RandomNo=5000,CategoricalData,PlotIt=FALSE,Verbose=FALSE,...){
   # Cls <- kmeansClustering(DataOrDistances,ClusterNo,Verbose);
-  # calls one of two common approaches for kmeans
+  # calls one of the available approaches for kmeans
   #
   # INPUT
   # DataOrDistancess[1:n,1:d]    Dataset with n observations and d features or distance matrix with size n
   # ClusterNo                   Number of clusters to search for
   #
-  # Type       Kind of kmeans algorithm. Choose one of the two following strings:
+  # Type       Kind of kmeans algorithm. Available choices include:
   #            "Hartigan": Hartigan, J. A. and Wong, M. A. A K-means clustering algorithm. Applied Statistics 28, 100-108, 1979.
   #            "LBG": Linde,Y.,Buzo,A.,Gray,R.M., An algorithm for vector quantizer design. IEEE Transactions on Communications, COM-28, 84-95, 1980
   #             ’pelleg-moore’, ’elkan’, ’hamerly’,’dualtree’, or ’dualtree-covertree’
+  #            "Kernel": kernel k-means [Dhillon et al., 2004], using kernlab::kkmeans.
+  #            Requires a numeric data matrix; kernel and kpar are passed through ... .
   # RandomNo   Only for Steinley method or in case of distance matrix, number of random initializations with
   #            searching for minimal SSE, see [Steinley/Brusco, 2007]
   # PlotIt     Boolean. Decision tgo plot or not
@@ -21,6 +23,32 @@ kmeansClustering <-function(DataOrDistances,ClusterNo=2,Type='LBG',RandomNo=5000
   #
   # ALU 2014, MT 2016
   # Adaption to Mdbt and documentation standards
+  if (identical(Type, "Kernel")) {
+    if (inherits(DataOrDistances, "kernelMatrix") || IsDissimilarity(DataOrDistances)) {
+      stop("Type='Kernel' requires a data matrix, not distances or a kernel matrix.")
+    }
+    DataOrDistances = as.matrix(DataOrDistances)
+    if (!is.numeric(DataOrDistances) || nrow(DataOrDistances) < 2L ||
+        ncol(DataOrDistances) < 1L || any(!is.finite(DataOrDistances))) {
+      stop("Type='Kernel' requires finite numeric data with at least two rows.")
+    }
+    if (!is.numeric(ClusterNo) || length(ClusterNo) != 1L ||
+        !is.finite(ClusterNo) || ClusterNo != floor(ClusterNo) ||
+        ClusterNo < 2L || ClusterNo > nrow(DataOrDistances)) {
+      stop("ClusterNo must be an integer between 2 and the number of observations.")
+    }
+    if (!requireNamespace('kernlab', quietly = TRUE)) {
+      message("Subordinate clustering package (kernlab) is missing. No computations are performed.")
+      return(list(Cls = rep(1, nrow(DataOrDistances)),
+                  Object = "Subordinate clustering package (kernlab) is missing. Please install it from 'Suggests'."))
+    }
+    res = kernlab::kkmeans(x = DataOrDistances, centers = ClusterNo, ...)
+    Cls = as.integer(res)
+    if (Verbose) print(res)
+    if (PlotIt) ClusterPlotMDS(DataOrDistances, Cls)
+    Cls = ClusterRename(Cls, DataOrDistances)
+    return(list(Cls = Cls, Object = res, Centroids = kernlab::centers(res)))
+  }
   if (!IsDissimilarity(DataOrDistances)) {
     #Data = DataOrDistances
     if(missing(CategoricalData)&Type=="kprototypes"){

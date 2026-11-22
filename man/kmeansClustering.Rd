@@ -8,7 +8,7 @@ K-Means Clustering
 Perform k-means clustering on a data matrix. 
 }
 \usage{
-kmeansClustering(DataOrDistances, ClusterNo,
+kmeansClustering(DataOrDistances, ClusterNo=2,
 
  Type = 'LBG',RandomNo=5000, CategoricalData,
  
@@ -17,13 +17,13 @@ kmeansClustering(DataOrDistances, ClusterNo,
 \arguments{
 \item{DataOrDistances}{Either nonsymmetric [1:n,1:d] datamatrix of n cases and d numerical features or
 
-symmetric [1:n,1:n] distance matrix if not \code{Type="BKM+"}}
+symmetric [1:n,1:n] distance matrix if not \code{Type="BKM+"} or \code{Type="Kernel"}. Kernel k-means requires a numeric data matrix; distance and precomputed kernel matrices are not accepted.}
 
 \item{ClusterNo}{A number k which defines k different clusters to be built by the algorithm.}
   \item{Type}{ 
   Choice of Kmeans algorithm, currently either " \code{Hartigan}" [Hartigan/Wong, 1979], "\code{LBG}" [Linde et al., 1980], "\code{Sparse}" sparse k-means proposed in [Witten/Tibshirani, 2010], "\code{Steinley}" best method of [Steinley/Brusco, 2007] proposed in Steinley 2003, "\code{Lloyd}" [Lloyd, 1982], "\code{Forgy}"[Forgy, 1965], \code{MacQueen} [MacQueen, 1967], \code{kcentroids} [Leisch, 2006], 
   "\code{kprototypes}" [Szepannek, 2018], "\code{Pelleg-moore}" [Pelleg & Moores,2000], "\code{Elkan}" [Elkan, 2003], "\code{kmeans++}"" [Arthur & Vassilvitskii], \code{Hamerly}"[Hamerly, 2010] ,\code{Dualtree}",
-  "\code{BKM+}" [de Maeyer et al., 2023], or \code{Dualtree-covertree} [Curtin, 2017]"
+  "\code{BKM+}" [de Maeyer et al., 2023], "\code{Kernel}" [Dhillon et al., 2004], or \code{Dualtree-covertree} [Curtin, 2017]"
   }
     \item{RandomNo}{Only for " \code{Steinley}" or in case of distance matrix, number of random initializations with searching for minimal SSE, see [Steinley/Brusco, 2007]}
     
@@ -31,12 +31,13 @@ symmetric [1:n,1:n] distance matrix if not \code{Type="BKM+"}}
         
   \item{PlotIt}{Default: FALSE, If TRUE plots the first three dimensions of the dataset with colored three-dimensional data points defined by the clustering stored in \code{Cls}}
   \item{Verbose}{Print details, if true}
-  \item{\dots}{Further arguments like \code{iter.max}, \code{nstart}, for \code{kcentroids} please see \code{kcca} function of the \pkg{flexclust} package, or  \code{\link[sparcl]{KMeansSparseCluster}} 
+  \item{\dots}{Further arguments like \code{iter.max}, \code{nstart}, for \code{kcentroids} please see \code{kcca} function of the \pkg{flexclust} package, or  \code{\link[sparcl]{KMeansSparseCluster}}. For \code{Type="Kernel"}, arguments such as \code{kernel}, \code{kpar}, and \code{alg} are passed to \code{\link[kernlab]{kkmeans}}
 }
 }
 
 \details{
 Uses either \pkg{stats} package function 'kmeans', \pkg{cclust} package implemention, \pkg{flexclust} package implemention or own code.
+\code{Type="Kernel"} uses \code{kernlab::kkmeans} to cluster in the feature space induced by the selected kernel. Kernel and initialization settings are controlled through \code{\dots}; \code{RandomNo} is not used by this option.
 In case of a distance matrix, RandomNo should be significantly lower than 5000, otherwise a long computation time is to be expected.
 
 }
@@ -50,11 +51,13 @@ List V of
 
 SumDistsToCentroids: Vector of within-cluster sum of squares, one component per cluster
 }
-\item{Centroids}{the final cluster centers.}
+\item{Centroids}{the final cluster centers. For \code{Type="Kernel"}, these are the centers returned by \code{kernlab::centers}; interpretation depends on the kernel.}
 
 }
 
 \references{
+[Dhillon et al., 2004] Dhillon, I. S., Guan, Y., & Kulis, B.: Kernel k-means: Spectral clustering and normalized cuts, Proceedings of the tenth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, pp. 551-556, 2004. \doi{10.1145/1014052.1014118}.
+
 [Hartigan/Wong, 1979]  Hartigan, J. A., & Wong, M. A.: Algorithm AS 136: A k-means clustering algorithm, Journal of the Royal Statistical Society. Series C (Applied Statistics), Vol. 28(1), pp. 100-108. 1979.
 
 [Linde et al., 1980]  Linde, Y., Buzo, A., & Gray, R.: An algorithm for vector quantizer design, IEEE Transactions on communications, Vol. 28(1), pp. 84-95. 1980.
