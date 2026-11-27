@@ -93,6 +93,29 @@ The following methods can be used to create clusterings:
 The indicators duda, pseudot2, beale and frey are only intended for use in hierarchical cluster procedures.
 
 If a distance matrix is given, then \pkg{ProjectionBasedClustering} is required to be accessible.
+
+The indicators \code{"calinski"}, \code{"cindex"} and \code{"silhouette"}
+call \code{\link{ClusterCalinskiHarabaszIndex}}, \code{\link{ClusterCIndex}}
+and \code{\link{ClusterSilhouette}}, respectively. They operate on the
+feature data used internally here, including the existing MDS reconstruction
+when a distance matrix is supplied. The standalone distance-based functions
+can instead evaluate supplied dissimilarities directly.
+
+The C-index now uses the sums and extrema of actual Euclidean pair distances.
+The retired implementation combined size-weighted squared within-cluster
+dispersion with counts of unequal truncated coordinates; it could return
+values outside [0,1]. Singleton silhouette widths are now zero, following
+[Rousseeuw, 1987], rather than one. These corrections can change indicator
+values and the recommended number of clusters. The original calculations
+are preserved as comments in the source.
+
+The existing number-selection rules are retained: minimum second difference
+for Calinski-Harabasz, maximum second difference for C-index, and maximum
+mean silhouette. They are separate from the standalone score definitions.
+For these three indicators, any non-finite score gives an \code{NA}
+cluster-number recommendation. Silhouette requires the optional \pkg{cluster}
+package; if unavailable, its scores are \code{NaN} with an explanatory message.
+
 }
 \value{
 \item{Indicators}{
@@ -109,6 +132,8 @@ If a distance matrix is given, then \pkg{ProjectionBasedClustering} is required 
 }
 }
 \references{
+[Rousseeuw, 1987] Rousseeuw, P. J.: Silhouettes: A graphical aid to the interpretation and validation of cluster analysis, Journal of Computational and Applied Mathematics, Vol. 20, pp. 53-65, \doi{10.1016/0377-0427(87)90125-7}, 1987.
+
 Charrad, Malika, et al. "Package 'NbClust', J. Stat. Soft Vol.  61, pp. 1-36, 2014.
 
 Dimtriadou, E. "cclust: Convex Clustering Methods and Clustering Indexes." R package version 0.6-16, URL \url{https://CRAN.R-project.org/package=cclust}, 2009.

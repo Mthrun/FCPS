@@ -1,4 +1,8 @@
 ADPclustering=function(Data,ClusterNo=NULL,PlotIt=FALSE,...){
+  # V=ADPclustering(Data,4)
+  #
+  # (Adaptive) Density Peak Clustering algorithm [Rodriguez/Laio, 2014] using automatic parameter selection [Wang/Xu, 2017] 
+  #
   # INPUT
   # Data[1:n,1:d]     Data set with n observations and d features
   # ClusterNo         Number of clusters to search for
@@ -7,10 +11,15 @@ ADPclustering=function(Data,ClusterNo=NULL,PlotIt=FALSE,...){
   # PlotIt            Boolean. Decision to plot or not
   #
   # OUTPUT
-  # Cls[1:n]          Clustering of data
-  # Object            Object of adpclust
+  # List V with
+  #   Cls[1:n]          Clustering of data
+  #   Object            Object of adpclust
   #
-  # Author: MT, 04/2018
+  # Author: Michael Thrun, 04/2018
+  #
+  #[Rodriguez/Laio, 2014] Rodriguez, A., & Laio, A.: Clustering by fast search and find of density peaks, Science, Vol. 344(6191), pp. 1492-1496. 2014.
+  #[Wang/Xu, 2017] Wang, X.-F., & Xu, Y.: Fast clustering using adaptive density peak detection, Statistical methods in medical research, Vol. 26(6), pp. 2800-2811. 2017
+  
   if (!requireNamespace('ADPclust', quietly = TRUE)) {
     message(
       'Subordinate clustering package (ADPclust) is missing. No computations are performed.

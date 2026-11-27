@@ -40,6 +40,11 @@ ClusterNoEstimation <- function (DataOrDistances,
   #  "duda", "pseudot2", "beale", "ptbiserial", "frey",
   #  "mcclain", "dunn", "sdindex", "sdbw"
   #
+  #  Calinski-Harabasz, C-index and silhouette call the standalone quality functions.
+  #  C-index uses actual Euclidean pair distances; singleton silhouette widths are zero.
+  #  Historical selection rules for the number of clusters are retained. For these
+  #  three indices, a non-finite score yields an NA cluster-number recommendation.
+  #
   #  Those can be computed individually via the parameter or as vector.
   #  If input "all", then all operating numbers will get computed.
   #
@@ -174,43 +179,45 @@ ClusterNoEstimation <- function (DataOrDistances,
     }
     return(varwithins)
   }
-  maxmindist <- function(clsize, distscen) {
-    ncl <- length(clsize)
-    npairs <- 0
-    for (i in 1:ncl)
-      npairs <- npairs + clsize[i] * (clsize[i] -
-                                        1) / 2
-    mindw <- 0
-    nfound <- distscen[1]
-    i <- 1
-    while (nfound < npairs) {
-      if ((nfound + distscen[i + 1]) < npairs) {
-        mindw <- mindw + i * distscen[i + 1]
-        nfound <- nfound + distscen[i + 1]
-      }
-      else {
-        mindw <- mindw + i * (npairs - nfound)
-        nfound <- nfound + distscen[i + 1]
-      }
-      i <- i + 1
-    }
-    maxdw <- 0
-    nfound <- 0
-    i <- length(distscen) - 1
-    while (nfound < npairs) {
-      if ((nfound + distscen[i + 1]) < npairs) {
-        maxdw <- maxdw + i * distscen[i + 1]
-        nfound <- nfound + distscen[i + 1]
-      }
-      else {
-        maxdw <- maxdw + i * (npairs - nfound)
-        nfound <- nfound + distscen[i + 1]
-      }
-      i <- i - 1
-    }
-    minmaxd <- list(mindw = mindw, maxdw = maxdw)
-    return(minmaxd)
-  }
+  # Retired C-index helper; ClusterCIndex uses extrema of the actual pair distances.
+  # maxmindist <- function(clsize, distscen) {
+  #   ncl <- length(clsize)
+  #   npairs <- 0
+  #   for (i in 1:ncl)
+  #     npairs <- npairs + clsize[i] * (clsize[i] -
+  #                                       1) / 2
+  #   mindw <- 0
+  #   nfound <- distscen[1]
+  #   i <- 1
+  #   while (nfound < npairs) {
+  #     if ((nfound + distscen[i + 1]) < npairs) {
+  #       mindw <- mindw + i * distscen[i + 1]
+  #       nfound <- nfound + distscen[i + 1]
+  #     }
+  #     else {
+  #       mindw <- mindw + i * (npairs - nfound)
+  #       nfound <- nfound + distscen[i + 1]
+  #     }
+  #     i <- i + 1
+  #   }
+  #   maxdw <- 0
+  #   nfound <- 0
+  #   i <- length(distscen) - 1
+  #   while (nfound < npairs) {
+  #     if ((nfound + distscen[i + 1]) < npairs) {
+  #       maxdw <- maxdw + i * distscen[i + 1]
+  #       nfound <- nfound + distscen[i + 1]
+  #     }
+  #     else {
+  #       maxdw <- maxdw + i * (npairs - nfound)
+  #       nfound <- nfound + distscen[i + 1]
+  #     }
+  #     i <- i - 1
+  #   }
+  #   minmaxd <- list(mindw = mindw, maxdw = maxdw)
+  #   return(minmaxd)
+  # }
+
   gss <- function(x, clsize, withins) {
     n <- sum(clsize)
     k <- length(clsize)
@@ -242,31 +249,32 @@ ClusterNoEstimation <- function (DataOrDistances,
     return(zvargss)
   }
 
-  count <- function(y) {
-    x <- trunc(y)
-
-    xrows <- nrow(y)
-    xcols <- ncol(y)
-    d <- xcols + 1
-
-    res <- rep(0, d)
-
-    for (i in 1:(xrows - 1)) {
-      tempi <- x[i,]
-      for (j in (i + 1):xrows) {
-        c <- 1
-        tempj <- x[j,]
-        for (k in 1:xcols) {
-          test <- tempi[k] != tempj[k]
-          if (test) {
-            c <- c + 1
-          }
-        }
-        res[c] <- res[c] + 1
-      }
-    }
-    res
-  }
+  # Retired C-index helper: truncated-coordinate mismatch counts are not Euclidean distances.
+  # count <- function(y) {
+  #   x <- trunc(y)
+  # 
+  #   xrows <- nrow(y)
+  #   xcols <- ncol(y)
+  #   d <- xcols + 1
+  # 
+  #   res <- rep(0, d)
+  # 
+  #   for (i in 1:(xrows - 1)) {
+  #     tempi <- x[i,]
+  #     for (j in (i + 1):xrows) {
+  #       c <- 1
+  #       tempj <- x[j,]
+  #       for (k in 1:xcols) {
+  #         test <- tempi[k] != tempj[k]
+  #         if (test) {
+  #           c <- c + 1
+  #         }
+  #       }
+  #       res[c] <- res[c] + 1
+  #     }
+  #   }
+  #   res
+  # }
 
   ttww <- function(x, clsize, cluster) {
     n <- sum(clsize)
@@ -592,18 +600,22 @@ ClusterNoEstimation <- function (DataOrDistances,
 
   # Methods to compute operating numbers
   # Operating numbers from cclust
-  calinski <- function(zgss, clsize) {
-    n <- sum(clsize)
-    k <- length(clsize)
-    vrc <- (zgss$bgss / (k - 1)) / (zgss$wgss / (n - k))
+  # Original Calinski-Harabasz implementation retained for provenance; delegated below.
+  # calinski <- function(zgss, clsize) {
+  #   n <- sum(clsize)
+  #   k <- length(clsize)
+  #   vrc <- (zgss$bgss / (k - 1)) / (zgss$wgss / (n - k))
+  # 
+  #   return(vrc = vrc)
+  # }
 
-    return(vrc = vrc)
-  }
-  cindex <- function(withins, minmaxd, clsize) {
-    dw <- sum(withins * clsize)
-    cindex <- (dw - minmaxd$mindw) / (minmaxd$maxdw - minmaxd$mindw)
-    return(cindex)
-  }
+  # Original C-index retained for provenance; incompatible numerator/denominator replaced below.
+  # cindex <- function(withins, minmaxd, clsize) {
+  #   dw <- sum(withins * clsize)
+  #   cindex <- (dw - minmaxd$mindw) / (minmaxd$maxdw - minmaxd$mindw)
+  #   return(cindex)
+  # }
+
   db <- function(withins, centers, cluster) {
     mse <- withins / table(cluster)
     r <-
@@ -1169,44 +1181,38 @@ ClusterNoEstimation <- function (DataOrDistances,
 
 
 
-  Indice.S <- function (d, cl)
-  {
-    d <- as.matrix(d)
-    Si <- 0
-    for (k in 1:max(cl)) {
-      if ((sum(cl == k)) <= 1)
-        Sil <- 1
-      else {
-        Sil <- 0
-        for (i in 1:length(cl)) {
-          if (cl[i] == k) {
-            ai <- sum(d[i, cl == k]) / (sum(cl == k) - 1)
-            dips <- NULL
-            for (j in 1:max(cl))
-              if (cl[i] != j)
-                if (sum(cl == j) != 1)
-                  dips <-
-              cbind(dips, c((sum(d[i, cl == j])) / (sum(cl ==
-                                                          j))))
-            else
-              dips <- cbind(dips, c((sum(d[i, cl ==
-                                             j]))))
-            bi <- min(dips)
-            Sil <- Sil + (bi - ai) / max(c(ai, bi))
-          }
-        }
-      }
-      Si <- Si + Sil
-    }
-    Si / length(cl)
-  }
-
-
-
-
-
-
-
+  # Original silhouette retained for provenance; singleton widths must be zero, not one.
+  # Indice.S <- function (d, cl)
+  # {
+  #   d <- as.matrix(d)
+  #   Si <- 0
+  #   for (k in 1:max(cl)) {
+  #     if ((sum(cl == k)) <= 1)
+  #       Sil <- 1
+  #     else {
+  #       Sil <- 0
+  #       for (i in 1:length(cl)) {
+  #         if (cl[i] == k) {
+  #           ai <- sum(d[i, cl == k]) / (sum(cl == k) - 1)
+  #           dips <- NULL
+  #           for (j in 1:max(cl))
+  #             if (cl[i] != j)
+  #               if (sum(cl == j) != 1)
+  #                 dips <-
+  #             cbind(dips, c((sum(d[i, cl == j])) / (sum(cl ==
+  #                                                         j))))
+  #           else
+  #             dips <- cbind(dips, c((sum(d[i, cl ==
+  #                                            j]))))
+  #           bi <- min(dips)
+  #           Sil <- Sil + (bi - ai) / max(c(ai, bi))
+  #         }
+  #       }
+  #     }
+  #     Si <- Si + Sil
+  #   }
+  #   Si / length(cl)
+  # }
 
   ########################################################################
   #                                                                      #
@@ -1395,7 +1401,9 @@ ClusterNoEstimation <- function (DataOrDistances,
   rownames(criticalValues) <- c(MinClusterNo:MaxClusterNo)
 
   if (any(indexn == 2) || indexn == all) {
-    distdata <- count(data)
+    # distdata <- count(data)
+    # Use the same Euclidean geometry as the other distance-based indicators.
+    distdata <- stats::dist(data, method = "euclidean")
   }
 
   for (i in 0:(range - 1)) {
@@ -1423,12 +1431,13 @@ ClusterNoEstimation <- function (DataOrDistances,
 
     #Indicators aus cclust
     if (any(indexn == 1) || indexn == all) {
-      res[i + 1, 1] <- calinski(zgss, clres$size)
+      # res[i + 1, 1] <- calinski(zgss, clres$size)
+      res[i + 1, 1] <- ClusterCalinskiHarabaszIndex(clres$cluster, data)$CalinskiHarabaszIndex
     }
     if (any(indexn == 2) || indexn == all) {
-      minmaxd <- maxmindist(clres$size, distdata)
-      res[i + 1, 2] <- cindex(clres$withins, minmaxd,
-                              clres$size)
+      # minmaxd <- maxmindist(clres$size, distdata)
+      # res[i + 1, 2] <- cindex(clres$withins, minmaxd, clres$size)
+      res[i + 1, 2] <- ClusterCIndex(clres$cluster, distdata)$CIndex
     }
     if (any(indexn == 3) || indexn == all) {
       res[i + 1, 3] <- db(clres$withins, clres$centers, clres$cluster)
@@ -1501,7 +1510,7 @@ ClusterNoEstimation <- function (DataOrDistances,
         vv <- prod(ss)
       })
       }
-      md <- dist(jeu, method = "euclidean")
+      md <- stats::dist(jeu, method = "euclidean")
 
       cl0 <- clusters2[, i + 1]
       cl1 <- clusters[, i + 1]
@@ -1532,7 +1541,8 @@ ClusterNoEstimation <- function (DataOrDistances,
     }
     if (any(indexn == 17) || indexn == all)
     {
-      res[i + 1, 17] <- Indice.S(d = md, cl = cl1)
+      # res[i + 1, 17] <- Indice.S(d = md, cl = cl1)
+      res[i + 1, 17] <- ClusterSilhouette(cl1, md)$Silhouette
     }
     if (any(indexn == 18) ||
         any(indexn == 19) || any(indexn == 20) || indexn == all)      {
@@ -1620,11 +1630,13 @@ ClusterNoEstimation <- function (DataOrDistances,
 
   if (any(indexn == 1) || indexn == all) {
     #calinski
-    klassenanzahl[1] <- min.second(res[, 1])
+    klassenanzahl[1] <- if (all(is.finite(res[, 1])))
+      min.second(res[, 1]) else NA_real_
   }
   if (any(indexn == 2) || indexn == all) {
     #cindex
-    klassenanzahl[2] <- max.second(res[, 2])
+    klassenanzahl[2] <- if (all(is.finite(res[, 2])))
+      max.second(res[, 2]) else NA_real_
   }
   if (any(indexn == 3) || indexn == all) {
     #db
@@ -1684,7 +1696,8 @@ ClusterNoEstimation <- function (DataOrDistances,
   }
   if (any(indexn == 17) || indexn == all) {
     #silhouette
-    klassenanzahl[17] <- max.index(res[, 17])
+    klassenanzahl[17] <- if (all(is.finite(res[, 17])))
+      max.index(res[, 17]) else NA_real_
   }
   if (any(indexn == 18) || indexn == all) {
     #duda

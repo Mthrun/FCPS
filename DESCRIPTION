@@ -16,7 +16,7 @@ Suggests: mlpack, kernlab, cclust, dbscan, kohonen, MCL, cluster,
         reshape2, PPCI, clustrd, smacof, rgl, CEC, dendextend,
         moments,prabclus, VarSelLCM, sparcl, mixtools, HDclassif,
         clustvarsel, yardstick, knitr, rmarkdown, igraph, leiden,
-        clustMixType, clusterSim,
+        clustMixType, clusterSim, clusterCrit, pROC,
         NetworkToolbox,ClusterR,partitionComparison, aricode, pfclust,
         ConsensusClusterPlus, clue, T4cluster, teigen, otrimle, gmeans
 Depends: R (>= 3.5.0)
