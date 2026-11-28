@@ -1,5 +1,5 @@
 [![CRAN_Status_Badge](http://www.r-pkg.org/badges/version/FCPS)](https://cran.r-project.org/package=FCPS)
-[![DOI](https://zenodo.org/badge/113846715.svg)](https://zenodo.org/badge/latestdoi/113846715)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.3904394.svg)](https://doi.org/10.5281/zenodo.3904394)
 [![CRAN RStudio mirror downloads](https://cranlogs.r-pkg.org/badges/grand-total/FCPS?color=blue)](https://r-pkg.org/pkg/FCPS)
 [![CRAN RStudio mirror downloads](https://cranlogs.r-pkg.org/badges/last-month/FCPS?color=green)](https://r-pkg.org/pkg/FCPS)
 
@@ -7,7 +7,7 @@
 
 *Fundamental Clustering Problems Suite*
 
-The package provides over sixty state-of-the-art clustering algorithms for unsupervised machine learning published in [![[Thrun and Stier 2021]](https://doi.org/10.1016/j.softx.2020.100642)](https://doi.org/10.1016/j.softx.2020.100642).
+The package provides over eighty clustering algorithms and algorithmic variants for unsupervised machine learning published in [![[Thrun and Stier 2021]](https://doi.org/10.1016/j.softx.2020.100642)](https://doi.org/10.1016/j.softx.2020.100642).
 
 ## Table of contents
 
@@ -21,7 +21,7 @@ The package provides over sixty state-of-the-art clustering algorithms for unsup
 
 ## Description
 
-The Fundamental Clustering Problems Suite (FCPS) summaries over sixty state-of-the-art clustering algorithms available in R language. An important advantage is that the input and output of clustering algorithms is simplified and consistent in order to enable users a swift execution of cluster analysis. By combining mirrored-density plots (MD plots) with statistical testing FCPS provides a tool to investigate the cluster tendency quickly prior to the cluster analysis itself
+The Fundamental Clustering Problems Suite (FCPS) summaries over eighty clustering algorithms and algorithmic variants available in R language. An important advantage is that the input and output of clustering algorithms is simplified and consistent in order to enable users a swift execution of cluster analysis. By combining mirrored-density plots (MD plots) with statistical testing FCPS provides a tool to investigate the cluster tendency quickly prior to the cluster analysis itself
 [![[Thrun 2020]](https://doi.org/10.2312/mlvis.20201102)](https://doi.org/10.2312/mlvis.20201102).
 Common clustering challenges can be generated with arbitrary sample size
 [![[Thrun and Ultsch 2020a]](https://doi.org/10.1016/j.dib.2020.105501)](https://doi.org/10.1016/j.dib.2020.105501).
@@ -41,14 +41,14 @@ install.packages("FCPS",dependencies = T)
 # Optionally, for the automatic installation
 # of all suggested packages:
 Suggested=c("kernlab", "cclust", "dbscan", "kohonen",
-            "MCL", "ADPclust", "cluster", "DatabionicSwarm",
-            "orclus", "subspace", "flexclust", "ABCanalysis",
+            "MCL", "cluster", "DatabionicSwarm",
+            "orclus", "flexclust", "ABCanalysis",
             "apcluster", "pracma", "EMCluster", "pdfCluster", "parallelDist",
             "plotly", "ProjectionBasedClustering", "GeneralizedUmatrix",
             "mstknnclust", "densityClust", "parallel", "energy", "R.utils",
             "tclust", "Spectrum", "genie", "protoclust", "fastcluster", 
 			"clusterability", "signal", "reshape2", "PPCI", "clustrd", "smacof",
-			"rgl", "prclust", "dendextend",
+			"rgl", "dendextend",
             "moments", "prabclus", "VarSelLCM", "sparcl", "mixtools",
             "HDclassif", "clustvarsel", "knitr", "rmarkdown")
 

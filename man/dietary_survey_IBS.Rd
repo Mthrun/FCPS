@@ -36,4 +36,6 @@ Cls=dietary_survey_IBS$Cls
 #resU=GeneratePswarmVisualization(Data,res$ProjectedPoints,res$LC,PlotIt = T)
 }
 }
-\keyword{datasets,dietary_survey_IBS,FCPS}
+\keyword{datasets}
+\keyword{dietary_survey_IBS}
+\keyword{FCPS}

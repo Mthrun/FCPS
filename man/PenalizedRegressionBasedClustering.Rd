@@ -30,7 +30,7 @@ Tuning parameter: tau, related to grouping penalty.
 Default: FALSE, if TRUE plots the first three dimensions of the dataset with colored three-dimensional data points defined by the clustering stored in \code{Cls}
 }
   \item{\dots}{
-Further arguments for \code{\link[prclust]{PRclust}}, enables also usage of [Pan et al., 2013].
+Further arguments for \code{prclust::PRclust}, enables also usage of [Pan et al., 2013].
 }
 }
 \details{

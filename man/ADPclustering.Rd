@@ -36,7 +36,7 @@ Michael Thrun
 \seealso{
 \code{\link{DensityPeakClustering}}
 
-\code{\link[ADPclust]{adpclust}}
+\code{ADPclust::adpclust}
 }
 \examples{
 data('Hepta')
